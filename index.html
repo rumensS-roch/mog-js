@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>MOGGWEB AI - Online Battle</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b12;color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:linear-gradient(135deg,#101d35,#111126);
+ border-bottom:1px solid #263b59;
+}
+header h1{
+ color:#00e5ff;font-size:38px;
+ letter-spacing:6px;margin:5px;
+}
+header p{color:#94a6c0}
+.container{max-width:650px;margin:auto;padding:15px}
+.card{
+ background:#111a29;border:1px solid #293c56;
+ border-radius:17px;padding:20px;margin:15px 0;
+}
+h2{font-size:20px}
+input{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #344968;border-radius:10px;
+ background:#080e19;color:white;
+}
+input[type=range]{padding:0;accent-color:#00e5ff}
+button{
+ width:100%;padding:14px;border:0;
+ border-radius:10px;margin:6px 0;
+ background:#00d9ff;color:#061018;
+ font-weight:bold;font-size:14px;
+ cursor:pointer;
+}
+button.secondary{background:#27374e;color:white}
+button:disabled{opacity:.5}
+.avatar{
+ width:135px;height:135px;object-fit:cover;
+ border-radius:18px;border:2px solid #00e5ff;
+ display:block;margin:15px auto;
+ background:#080e19;
+}
+.upload{
+ display:block;padding:15px;
+ border:2px dashed #00d9ff;
+ text-align:center;border-radius:12px;
+ color:#00d9ff;cursor:pointer;margin:10px 0;
+}
+.small{font-size:12px;color:#8b9cb5;line-height:1.6}
+.hidden{display:none!important}
+.score{
+ font-size:43px;font-weight:bold;color:#00e5ff;
+ margin:8px;
+}
+.chad{color:#bb83ff}
+.bar{
+ height:12px;background:#29384e;
+ border-radius:20px;overflow:hidden;
+}
+.fill{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#00e5ff,#9a6dff);
+ transition:width 1s;
+}
+.player{
+ display:flex;align-items:center;
+ justify-content:space-around;
+ background:#0a1220;padding:13px;
+ border-radius:13px;margin:10px 0;
+ text-align:center;gap:8px;
+}
+.player img{
+ width:85px;height:85px;object-fit:cover;
+ border-radius:13px;border:1px solid #00e5ff;
+}
+.vs{font-size:30px;color:#bb83ff;font-weight:bold}
+.status{color:#00e5ff;font-size:13px}
+footer{text-align:center;padding:25px;color:#71839e}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>MOGGWEB</h1>
+<p>ONLINE MOGGING BATTLE</p>
+<div>🗿 WELCOME TO THE ARENA 👑</div>
+</header>
+
+<div class="container">
+
+<!-- PROFILE -->
+<div class="card">
+<h2>👑 PLAYER MC PROFILE</h2>
+
+<input id="name" maxlength="20"
+placeholder="Nama Player MC">
+
+<img id="avatar"
+class="avatar"
+src="https://placehold.co/200x200/101827/00e5ff?text=PLAYER+MC">
+
+<label class="upload" for="photo">
+📸 UPLOAD FOTO PLAYER MC
+</label>
+<input id="photo" type="file"
+accept="image/jpeg,image/png,image/webp"
+class="hidden">
+
+<p class="small">
+Foto Player MC wajib diisi. Foto digunakan sebagai avatar
+di arena multiplayer, bukan untuk penilaian wajah.
+</p>
+
+<button onclick="uploadAvatar()">SAVE PLAYER MC</button>
+
+<p id="profileStatus" class="status">Profile belum disimpan.</p>
+
+<button class="secondary" onclick="googleImages()">
+🔎 SEARCH GOOGLE IMAGES
+</button>
+
+<p class="small">
+Cari gambar yang boleh digunakan, lalu unduh dan upload
+sebagai avatar. Google Images tidak diambil otomatis.
+</p>
+</div>
+
+<!-- MULTIPLAYER -->
+<div class="card">
+<h2>🌐 MULTIPLAYER ONLINE</h2>
+
+<button onclick="createRoom()">CREATE BATTLE ROOM</button>
+
+<hr>
+
+<input id="roomInput" placeholder="Masukkan Room ID">
+
+<button class="secondary" onclick="joinRoom()">JOIN ROOM</button>
+
+<h2 id="roomCode" class="status"></h2>
+<p id="roomStatus" class="small">Belum masuk room.</p>
+<button class="secondary" onclick="leaveRoom()">LEAVE ROOM</button>
+</div>
+
+<!-- AURA TEST -->
+<div class="card">
+<h2>⚡ AURA TEST</h2>
+
+<label>Confidence</label>
+<input type="range" id="confidence" min="0" max="100" value="70">
+
+<label>Style Energy</label>
+<input type="range" id="style" min="0" max="100" value="70">
+
+<label>Humor Energy</label>
+<input type="range" id="humor" min="0" max="100" value="70">
+
+<label>Kindness</label>
+<input type="range" id="kindness" min="0" max="100" value="70">
+
+<button onclick="calculate()">ANALYZE MY AURA 🗿</button>
+
+<div id="myResult" class="hidden">
+<hr>
+<p>MOGG SCORE</p>
+<div class="score" id="mogg">0%</div>
+<div class="bar"><div class="fill" id="moggbar"></div></div>
+
+<p>CHAD SCORE</p>
+<div class="score chad" id="chad">0%</div>
+<div class="bar"><div class="fill" id="chadbar"></div></div>
+
+<h2 id="rank">RISING LEGEND</h2>
+</div>
+</div>
+
+<!-- BATTLE -->
+<div class="card">
+<h2>⚔️ LIVE MOGG BATTLE</h2>
+
+<div class="player">
+<div>
+<img id="p1img" src="https://placehold.co/100x100?text=MC">
+<h3 id="p1name">PLAYER 1</h3>
+<p id="p1score">WAITING</p>
+</div>
+
+<div class="vs">VS</div>
+
+<div>
+<img id="p2img" src="https://placehold.co/100x100?text=MC">
+<h3 id="p2name">PLAYER 2</h3>
+<p id="p2score">WAITING</p>
+</div>
+</div>
+
+<h2 id="winner" style="text-align:center">
+WAITING FOR PLAYERS...
+</h2>
+
+<p class="small" style="text-align:center">
+Pemenang ditentukan berdasarkan Mogg Score dalam permainan.
+</p>
+</div>
+
+</div>
+
+<footer>
+MOGGWEB ONLINE © 2026<br>
+STAY SIGMA 🗿
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+
+// ==================================
+// FIREBASE CONFIG
+// ==================================
+
+const firebaseConfig = {
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_PROJECT.firebaseapp.com",
+ databaseURL: "YOUR_DATABASE_URL",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_PROJECT.firebasestorage.app",
+ messagingSenderId: "YOUR_SENDER_ID",
+ appId: "YOUR_APP_ID"
+};
+
+let db, storage, auth;
+let uid = null;
+let room = null;
+let playerSlot = null;
+let roomListener = null;
+let avatarURL = "";
+let myMogg = null;
+let myChad = null;
+
+// ==================================
+// INITIALIZE
+// ==================================
+
+try {
+ firebase.initializeApp(firebaseConfig);
+ auth = firebase.auth();
+ db = firebase.database();
+ storage = firebase.storage();
+
+ auth.signInAnonymously().then(user=>{
+   uid = user.user.uid;
+   document.getElementById("roomStatus").textContent =
+   "ONLINE • " + uid.slice(0,8);
+ }).catch(err=>{
+   alert("Login Firebase gagal: " + err.message);
+ });
+
+} catch(e) {
+ console.log(e);
+}
+
+// ==================================
+// GOOGLE IMAGES
+// ==================================
+
+function googleImages(){
+ const name = document.getElementById("name").value || "avatar";
+ window.open(
+  "https://www.google.com/search?tbm=isch&q="+
+  encodeURIComponent(name+" portrait avatar"),
+  "_blank"
+ );
+}
+
+// ==================================
+// PHOTO UPLOAD
+// ==================================
+
+document.getElementById("photo").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Pilih gambar!");
+  return;
+ }
+
+ if(file.size > 5*1024*1024){
+  alert("Ukuran maksimal foto 5 MB!");
+  this.value="";
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=e=>{
+  document.getElementById("avatar").src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+
+async function uploadAvatar(){
+ try{
+  if(!uid) return alert("Tunggu koneksi Firebase!");
+
+  const name=document.getElementById("name").value.trim();
+  const file=document.getElementById("photo").files[0];
+
+  if(!name)return alert("Masukkan nama MC!");
+  if(!file)return alert("Foto MC wajib diupload!");
+
+  const status=document.getElementById("profileStatus");
+  status.textContent="Uploading photo...";
+
+  const path="avatars/"+uid+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const ref=storage.ref(path);
+
+  await ref.put(file,{
+   contentType:file.type
+  });
+
+  avatarURL=await ref.getDownloadURL();
+
+  document.getElementById("avatar").src=avatarURL;
+  status.textContent="PLAYER MC SAVED ✓";
+
+  if(room && playerSlot){
+   await updateMyPlayer();
+  }
+
+ }catch(e){
+  alert("Upload gagal: "+e.message);
+ }
+}
+
+// ==================================
+// PLAYER PROFILE
+// ==================================
+
+function getProfile(){
+ return {
+  uid:uid,
+  name:document.getElementById("name").value.trim(),
+  avatar:avatarURL,
+  mogg:myMogg,
+  chad:myChad
+ };
+}
+
+function validateProfile(){
+ if(!uid) {
+  alert("Tunggu Firebase login!");
+  return false;
+ }
+
+ if(!document.getElementById("name").value.trim()){
+  alert("Masukkan nama MC!");
+  return false;
+ }
+
+ if(!avatarURL){
+  alert("Upload dan simpan foto MC terlebih dahulu!");
+  return false;
+ }
+
+ return true;
+}
+
+// ==================================
+// CREATE ROOM
+// ==================================
+
+async function createRoom(){
+ if(!validateProfile())return;
+
+ try{
+  leaveRoom();
+
+  room="MOGG-"+Math.random().toString(36)
+  .slice(2,8).toUpperCase();
+
+  playerSlot="player1";
+
+  await db.ref("rooms/"+room).set({
+   hostUid:uid,
+   player1:getProfile(),
+   player2:null,
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  connectRoom();
+
+ }catch(e){
+  alert("Create room error: "+e.message);
+ }
+}
+
+// ==================================
+// JOIN ROOM
+// ==================================
+
+async function joinRoom(){
+ if(!validateProfile())return;
+
+ const code=document.getElementById("roomInput")
+ .value.trim().toUpperCase();
+
+ if(!code)return alert("Masukkan Room ID!");
+
+ try{
+  leaveRoom();
+
+  const roomRef=db.ref("rooms/"+code);
+  const result=await roomRef.transaction(data=>{
+   if(!data || data.player2)return;
+   data.player2=getProfile();
+   return data;
+  });
+
+  if(!result.committed){
+   alert("Room tidak tersedia atau sudah penuh!");
+   return;
+  }
+
+  room=code;
+  playerSlot="player2";
+  connectRoom();
+
+ }catch(e){
+  alert("Join gagal: "+e.message);
+ }
+}
+
+// ==================================
+// CONNECT ROOM
+// ==================================
+
+function connectRoom(){
+ document.getElementById("roomCode").textContent=room;
+ document.getElementById("roomStatus").textContent="CONNECTED ONLINE ✓";
+
+ if(roomListener && room){
+  db.ref("rooms/"+room).off("value",roomListener);
+ }
+
+ const currentRoom=room;
+
+ roomListener=db.ref("rooms/"+currentRoom).on("value",snapshot=>{
+  const data=snapshot.val();
+  if(!data)return;
+
+  showPlayer("p1",data.player1);
+  showPlayer("p2",data.player2);
+
+  const a=data.player1;
+  const b=data.player2;
+
+  if(a && b && a.mogg!==null && b.mogg!==null &&
+     a.mogg!==undefined && b.mogg!==undefined){
+
+   if(a.mogg>b.mogg){
+    document.getElementById("winner").textContent=
+    a.name+" WINS! 👑";
+   }else if(b.mogg>a.mogg){
+    document.getElementById("winner").textContent=
+    b.name+" WINS! 👑";
+   }else{
+    document.getElementById("winner").textContent="DRAW! 🤝";
+   }
+  }else{
+   document.getElementById("winner").textContent=
+   "WAITING FOR RESULTS...";
+  }
+ });
+}
+
+// ==================================
+// SHOW PLAYER
+// ==================================
+
+function showPlayer(id,data){
+ if(!data)return;
+
+ document.getElementById(id+"name").textContent=data.name;
+ document.getElementById(id+"img").src=data.avatar;
+ document.getElementById(id+"score").textContent=
+ data.mogg===null || data.mogg===undefined
+ ? "WAITING"
+ : data.mogg+"% MOGG";
+}
+
+// ==================================
+// UPDATE PROFILE
+// ==================================
+
+async function updateMyPlayer(){
+ if(!room || !playerSlot)return;
+
+ await db.ref("rooms/"+room+"/"+playerSlot).update({
+  ...getProfile()
+ });
+}
+
+// ==================================
+// ANALYZE AURA
+// ==================================
+
+async function calculate(){
+ if(!validateProfile())return;
+
+ const c=+document.getElementById("confidence").value;
+ const s=+document.getElementById("style").value;
+ const h=+document.getElementById("humor").value;
+ const k=+document.getElementById("kindness").value;
+
+ myMogg=Math.round(c*.4+s*.3+h*.2+k*.1);
+ myChad=Math.round(c*.3+s*.1+h*.2+k*.4);
+
+ document.getElementById("myResult").classList.remove("hidden");
+
+ document.getElementById("mogg").textContent=myMogg+"%";
+ document.getElementById("chad").textContent=myChad+"%";
+
+ document.getElementById("moggbar").style.width=myMogg+"%";
+ document.getElementById("chadbar").style.width=myChad+"%";
+
+ let rank="RISING LEGEND ⚡";
+
+ if(myMogg>=90 && myChad>=90)
+ rank="ULTIMATE AURA 👑";
+ else if(myMogg>=80)
+ rank="SIGMA ENERGY 🗿";
+ else if(myChad>=80)
+ rank="CHAD MODE 🔥";
+
+ document.getElementById("rank").textContent=rank;
+
+ if(room && playerSlot){
+  try{
+   await updateMyPlayer();
+  }catch(e){
+   alert("Gagal mengirim hasil: "+e.message);
+  }
+ }
+}
+
+// ==================================
+// LEAVE ROOM
+// ==================================
+
+function leaveRoom(){
+ if(room && roomListener){
+  db.ref("rooms/"+room).off("value",roomListener);
+ }
+
+ room=null;
+ playerSlot=null;
+ roomListener=null;
+
+ document.getElementById("roomCode").textContent="";
+ document.getElementById("roomStatus").textContent="Belum masuk room.";
+}
+
+</script>
+</body>
+</html>
